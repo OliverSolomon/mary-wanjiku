@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { SITE_SLUG } from "@/lib/site";
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,7 +21,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "File too large. Max 10 MB." }, { status: 400 });
 
     const fileExt = file.name.split(".").pop();
-    const fileName = `${userId}-${Date.now()}.${fileExt}`;
+    // Namespace by site so the shared bucket never collides across memorials.
+    const fileName = `${SITE_SLUG}/${userId}-${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from("gallery-photos")
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     const { data: galleryImage, error: dbError } = await supabase
       .from("gallery_images")
-      .insert({ storage_path: fileName, public_url: urlData.publicUrl, alt_text: file.name })
+      .insert({ storage_path: fileName, public_url: urlData.publicUrl, alt_text: file.name, site: SITE_SLUG })
       .select()
       .single();
 

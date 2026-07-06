@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { SITE_SLUG } from "@/lib/site";
 
 export async function GET(_request: NextRequest) {
   try {
@@ -7,6 +8,7 @@ export async function GET(_request: NextRequest) {
     const { data, error } = await supabase
       .from("gallery_images")
       .select("*")
+      .eq("site", SITE_SLUG)
       .order("created_at", { ascending: false });
 
     if (!error && data && data.length > 0) {
